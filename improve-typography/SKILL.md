@@ -113,8 +113,9 @@ For another font, run [font-check.js](font-check.js) in the page at each weight 
 
 - Google's Kanit and Prompt have digits of unequal width, and `tabular-nums` does not change that. Set timers, prices and number columns in a font where `fontCheck` returns `equalDigits: true`.
 - Google's Inter and Roboto have no `฿`. Put a Thai font after them in `font-family`, or the sign comes from whatever font the device has.
-- A project with its own Thai line-heights keeps them. Check that each Thai text element gets them, because a hand-set size such as `text-[15px] leading-5` skips them.
+- A project with its own Thai line-heights keeps them. When they hang on its type-scale classes, text with a hand-set size, such as `text-sm` or `text-[15px] leading-5`, misses them. So does Thai inside an element that lacks the class. Give that text a type-scale class, and put `lang` on the same element. A line that mixes the page's own words with a typed Thai name keeps the page's `lang` and takes the Thai line-height directly.
 - Text that people type in, such as names and descriptions, can be Thai on a page in any language. Put `lang="th"` on an element whose text matches `/\p{Script=Thai}/u`, or the rule misses it.
+- Text drawn on a canvas, such as a shared image, gets no CSS. Draw each line at the line-height the same text computes on the page.
 
 ## Text color
 
@@ -148,7 +149,7 @@ Each of these is pass or fail at level AA.
 
 The work is done when every item holds on the rendered page.
 
-1. Each text element's computed font-size, line-height, letter-spacing and weight match one row of the project's type scale, or of the M3 scale when the project has none. Thai text matches on size and weight, and takes its line-height and letter-spacing from **Thai**. A value changed under **Spacing is one system** or for a dark background passes when the report names the reason.
+1. Each text element's computed font-size, line-height, letter-spacing and weight match one row of the project's type scale, or of the M3 scale when the project has none. Thai text matches on size and weight, and takes its line-height and letter-spacing from **Thai**. [thai-lines.js](thai-lines.js) returns an empty list on every page that shows Thai, with the page in each language it supports, at phone and desktop widths, in Chromium and WebKit. Pass the project's own lines as `lines`, or the **Thai** table's value as `min`. Read rendered values rather than class names, because a search for classes misses named sizes and a class merger can drop a line-height class. A value changed under **Spacing is one system** or for a dark background passes when the report names the reason.
 2. Every text and background pair passes 1.4.3. Pairs outside the color table, such as custom colors, plus-lighter text and text on images, are measured from rendered pixels.
 3. With this CSS injected, no text is clipped or overlapping. Text cut on purpose, such as `line-clamp`, passes when the full text is one tap away. Skip screen-reader-only text.
 
