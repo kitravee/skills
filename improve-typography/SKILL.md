@@ -1,15 +1,33 @@
 ---
 name: improve-typography
-description: Material 3 type scale and text colors, Thai line-heights and WCAG text checks. Use when setting or reviewing font size, line-height, letter-spacing, font weight or text color, when a page shows Thai text, and when muted text sits on a gradient, image or colored background.
+description: Material 3 type scale and text colors, Thai line-heights, typeface checks and WCAG text checks. Use when setting or reviewing font size, line-height, letter-spacing, font weight or text color, when choosing, pairing or swapping a typeface, when a page shows Thai text, and when text sits on a dark, gradient, image or colored background.
 ---
 
 # Improve typography
 
 This skill sets text size, line-height, letter-spacing, weight and color from Material 3 (M3), then checks the result against WCAG 2.2. For those five properties its values replace `better-typography`'s. Everything else about text stays with `better-typography`, such as font loading, wrapping, truncation and punctuation.
 
-A project's own type scale and text colors come first, wherever they live: `DESIGN.md`, theme tokens or a Tailwind `@theme` block. Use the M3 scale and color roles only in a project that defines none. The Thai rules, WCAG floors and plus-lighter apply to every project.
+When the task chooses, pairs or swaps a typeface, read [typefaces.md](typefaces.md). In any other task keep the project's typeface.
 
-The M3 values come from Google's tokens in `@material/web` 2.4.1 (`tokens/versions/v0_192/_md-sys-typescale.scss`) and from M3's [applying type](https://m3.material.io/styles/typography/applying-type) page. Update them from those sources.
+A project's own type scale and text colors come first, wherever they live: `DESIGN.md`, theme tokens or a Tailwind `@theme` block. Use the M3 scale and color roles only in a project that defines none. Everything else here applies to every project.
+
+The M3 values come from Google's tokens in `@material/web` 2.4.1 (`tokens/versions/v0_192/_md-sys-typescale.scss`) and from M3's [applying type](https://m3.material.io/styles/typography/applying-type) page. Update them from those sources. The rules on reading, spacing and typefaces restate ideas from [Google Fonts Knowledge](https://fonts.google.com/knowledge) and Erik Spiekermann's [Stop Stealing Sheep](https://static.googleusercontent.com/media/fonts.google.com/en/us/knowledge/stop_stealing_sheep.pdf).
+
+## Decide how it is read
+
+How long people look at a text decides its size and spacing. Sort each text into one of these before picking a role.
+
+| People read it | Examples | Set it |
+| --- | --- | --- |
+| At a glance | Queue number, time, price, status | Large, on one line, in a normal or wide face, never condensed |
+| By scanning | Headings, lists, cards, menus, search results | Short lines, with a clear step in size or weight between levels |
+| In full | Articles, help, terms | Body large, with a capped line length and a plain face |
+
+- One text leads each view. To make another text stand out, quiet the ones around it.
+- Words emphasized inside a sentence take weight 700. Weight 500 barely shows inside 400 text.
+- Names, headings and buttons use sentence case. All caps is for labels of a few words.
+- Where someone agrees or pays, the amount, the terms and the consent text are at least as large as the body text around them and take the full text color.
+- In a form, typed values take the full text color, and labels and hints the secondary one, so a filled form shows what the person entered.
 
 ## Pick a role
 
@@ -41,7 +59,7 @@ Give every piece of text one of 15 M3 roles. There are five roles, each in large
 | Label medium | 12px | 16px | 0.5px | 500 |
 | Label small | 11px | 16px | 0.5px | 500 |
 
-1. Use each row as one unit. Its letter-spacing is tuned for its size, so headings take the row's value as is.
+1. Use each row as one unit, so headings take the row's letter-spacing as is. Change a row only for a reason in **Spacing is one system**.
 2. Write every value in `rem`, the pixel value divided by 16, so browser font settings and zoom still apply.
 3. Set font-size and line-height together on the same element, so a child at another size never inherits a fixed line-height.
 4. Text between two sizes takes the nearest row. The scale stays at 15 rows.
@@ -57,6 +75,19 @@ In Tailwind v4, each role becomes one utility. This block creates `text-body-lar
 }
 ```
 
+## Spacing is one system
+
+Size, line length, line-height, letter-spacing and weight push on each other. M3 set its rows for Roboto, so another typeface or layout can need a different value. Change line-height in 4px steps, as M3 does.
+
+| When | Then |
+| --- | --- |
+| A line runs past the length cap | Shorten the line. If it has to stay long, raise the line-height. |
+| The typeface has tall lowercase letters, or long strokes above or below them | Raise the line-height until the gap between lines looks as open as it does in Roboto. |
+| Text under 18px is extra bold or black | Lower the weight until the holes in `a`, `e` and `8` stay open in a screenshot. |
+| A label changes weight on hover or selection | Keep its neighbours still. Change `GRAD` instead of weight, or reserve the width of the bold label. |
+
+`GRAD` is a variable font axis that thickens strokes without changing widths: `font-variation-settings: "GRAD" 100` on weight 400 looks like weight 500. Write it in capitals. Few fonts have it, and the others ignore it silently, so confirm the axis in the font's documentation first.
+
 ## Thai
 
 M3's line-heights fit Latin letters. Thai stacks vowels and tone marks above and below the line, so wrapped Thai text at an M3 heading line-height can touch the line above it. Keep the M3 size and weight, and change two values.
@@ -68,7 +99,7 @@ M3's line-heights fit Latin letters. Thai stacks vowels and tone marks above and
 }
 ```
 
-Keep this rule outside every `@layer`, so it overrides Tailwind's utilities. Set the line-height for the Thai font in use. Below these values, the tallest and deepest Thai marks can touch, measured in Chrome at weights 400 to 700.
+Keep this rule outside every `@layer`, so it overrides Tailwind's utilities. In plain CSS, put it after the classes that set a line-height, or they win. Set the line-height for the Thai font in use. Below these values, the tallest and deepest Thai marks can touch, measured in Chrome at weights 400 to 700.
 
 | Thai font | Line-height |
 | --- | --- |
@@ -78,8 +109,10 @@ Keep this rule outside every `@layer`, so it overrides Tailwind's utilities. Set
 | Thonburi, the Apple system font | 1.75 |
 | Sarabun | 1.85 |
 
-For another font, measure it on a canvas at 100px. Add the largest `actualBoundingBoxAscent` of `ก้ำ`, `กี๊` and `กึ้` to the largest `actualBoundingBoxDescent` of `ฎุ` and `ฎู`, then divide by 100.
+For another font, run [font-check.js](font-check.js) in the page at each weight in use, and round `thaiLineHeight` up to the next 0.05.
 
+- Google's Kanit and Prompt have digits of unequal width, and `tabular-nums` does not change that. Set timers, prices and number columns in a font where `fontCheck` returns `equalDigits: true`.
+- Google's Inter and Roboto have no `฿`. Put a Thai font after them in `font-family`, or the sign comes from whatever font the device has.
 - A project with its own Thai line-heights keeps them. Check that each Thai text element gets them, because a hand-set size such as `text-[15px] leading-5` skips them.
 - Text that people type in, such as names and descriptions, can be Thai on a page in any language. Put `lang="th"` on an element whose text matches `/\p{Script=Thai}/u`, or the rule misses it.
 
@@ -96,6 +129,8 @@ M3's default text color is `on-surface`, with `on-surface-variant` for secondary
 
 - M3 generates each `on-` role in this table to at least 4.5:1 against its paired background at standard contrast. Measure every other pair.
 - Secondary text gets its own solid color, `on-surface-variant`. Opacity is for disabled text only, which is `on-surface` at `0.38`.
+- Light text on a dark background looks heavier than dark text on light at the same weight. In a variable font, lower `GRAD`, or the weight when there is no `GRAD`, until screenshots of both look equally heavy. Text under 18px stays at weight 400 or more.
+- 4.5:1 is the floor. Aim for 7:1 on text people read in full.
 - Links on a surface use `primary`, or `tertiary` to make them less prominent. Links are always underlined.
 - A project with its own color tokens keeps them. Its secondary text still gets a solid token, such as shadcn's `muted-foreground`.
 
@@ -113,7 +148,7 @@ Each of these is pass or fail at level AA.
 
 The work is done when every item holds on the rendered page.
 
-1. Each text element's computed font-size, line-height, letter-spacing and weight match one row of the project's type scale, or of the M3 scale when the project has none. Thai text matches on size and weight, and takes its line-height and letter-spacing from **Thai**.
+1. Each text element's computed font-size, line-height, letter-spacing and weight match one row of the project's type scale, or of the M3 scale when the project has none. Thai text matches on size and weight, and takes its line-height and letter-spacing from **Thai**. A value changed under **Spacing is one system** or for a dark background passes when the report names the reason.
 2. Every text and background pair passes 1.4.3. Pairs outside the color table, such as custom colors, plus-lighter text and text on images, are measured from rendered pixels.
 3. With this CSS injected, no text is clipped or overlapping. Text cut on purpose, such as `line-clamp`, passes when the full text is one tap away. Skip screen-reader-only text.
 
@@ -123,7 +158,9 @@ The work is done when every item holds on the rendered page.
    ```
 
 4. At 200% zoom and at a 320px wide viewport, no text is clipped and the page has no horizontal scroll.
+5. In a screenshot blurred until no word is readable, the leading text and the section headings still stand out. One even gray fails.
+6. At real size, no text looks bigger, heavier or tighter than its neighbours in the same role. Correct the token, not the element.
 
 Check with the longest real content the project has, in every language it supports.
 
-Report one row per root cause, worst first, with the columns Severity, Location (`file:line`), Before, After and Why. `HIGH` fails a WCAG floor, `MEDIUM` breaks the type scale or a Thai rule, and `LOW` is polish. In Why, name the M3 row, Thai rule or WCAG criterion.
+Report one row per root cause, worst first, with the columns Severity, Location (`file:line`), Before, After and Why. `HIGH` fails a WCAG floor, `MEDIUM` breaks any other rule here, and `LOW` is polish. In Why, name the M3 row, rule or WCAG criterion.
